@@ -23,15 +23,47 @@ TypeScript.
 - Git and GitHub
 - GitHub Actions
 
+
 ## Application under test
 
-Cypress Real World App is the proposed application running locally.
-Available at https://github.com/cypress-io/cypress-realworld-app .
-Installation and suitability validation are pending.
+[Cypress Real World App](https://github.com/cypress-io/cypress-realworld-app)
+
+A locally hosted financial transaction demonstration
+application with a browser interface and REST API.
+
+The application is maintained separately from this
+automation framework.
 
 ## Current status
 
-Project under development.
+### Completed foundations
+
+- Playwright and TypeScript project setup
+- Browser framework health test
+- Local application environment
+- Frontend health test
+- Backend API health test
+- Manual authentication testing
+- Initial API discovery
+- Manual financial transaction testing
+- Initial defect investigation
+
+### Initial quality findings
+
+| ID | Finding |
+|---|---|
+| ENV-001 | Windows command compatibility issue |
+| BUG-001 | Password hash exposure in login response |
+| BUG-002 | Monetary precision loss during payment |
+
+### Documentation
+
+- [Test environment](docs/test-environment.md)
+- [API analysis](docs/api-analysis.md)
+- [Password hash exposure](docs/defects/BUG-001-password-hash-exposure.md)
+- [Payment precision loss](docs/defects/BUG-002-payment-precision-loss.md)
+- [Introductory test effectiveness experiment](docs/day01-effectiveness-experiment.md)
+
 
 ## Getting started
 
