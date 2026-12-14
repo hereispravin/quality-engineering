@@ -97,3 +97,43 @@ desired experimental result.
 - Do not create files solely to demonstrate design patterns.
 - Do not inflate test counts with redundant scenarios.
 - Prioritise demonstrable value to a QA hiring manager.
+- Do not hardcode authentication credentials in test code.
+- Obtain credentials from environment variables and
+  never expose actual secrets in logs or published artifacts.
+
+
+## Playwright Automation Rules
+
+- Use Playwright with TypeScript.
+- Inspect existing code before creating new components.
+- Keep code simple, readable and maintainable.
+- Avoid premature abstractions and over-engineering.
+- Prefer native Playwright functionality.
+- Prefer role, label and stable test ID locators.
+- Never invent locators, API endpoints or response fields.
+- Await asynchronous operations.
+- Prefer auto-retrying assertions over fixed waits.
+- Keep tests independent of execution order.
+- Use synthetic test data only.
+- Derive expected results from business requirements,
+  not from potentially defective application logic.
+- Never weaken assertions to make a failing test pass.
+- Never silently skip or disable failing tests.
+- Do not modify the application under test without approval.
+- Do not introduce dependencies without approval.
+- Add concise comments explaining non-obvious logic.
+- Keep documentation minimal and evidence-based.
+- Use Windows Command Prompt commands, not PowerShell.
+
+## Validation
+
+After modifying executable code:
+
+1. Run npm run typecheck.
+2. Execute the affected Playwright tests.
+3. Investigate unexpected failures.
+4. Report actual results and remaining limitations.
+5. Never claim that unexecuted tests have passed.
+
+Human review is required before committing changes.
+Do not commit or push changes without approval.
