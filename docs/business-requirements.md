@@ -159,6 +159,8 @@ appropriate testing evidence.
 |---|---|
 | REQ-AUTH-003 | BUG-001: Password hash exposure |
 | REQ-PAY-002 | BUG-002: Payment precision loss |
+| REQ-PAY-004 | BUG-003: Zero-value payment accepted |
+| REQ-PAY-004, REQ-INT-001 | BUG-004: Negative payment accepted and credits sender balance |
 
 The findings were discovered during initial
 manual application exploration.

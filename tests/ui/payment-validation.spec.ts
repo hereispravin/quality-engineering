@@ -5,6 +5,9 @@ import { PaymentPage } from '../../pages/payment.page';
 const username = process.env.TEST_USERNAME;
 const password = process.env.TEST_PASSWORD;
 
+// Skip before hooks run when local synthetic credentials are unavailable.
+test.skip(!username || !password, 'Test credentials are not configured');
+
 // Use a valid description so amount validation is isolated from other fields.
 const validDescription = 'QE Payment Validation';
 
@@ -15,8 +18,20 @@ const invalidFormatCases = [
 
 // These formatted values are invalid because a payment must be greater than zero.
 const nonPositiveAmountCases = [
-    { id: 'PAY-006', inputAmount: '0.00', retainedValue: '$0.00' },
-    { id: 'PAY-007', inputAmount: '-10.00', retainedValue: '-$10.00' }
+    {
+        id: 'PAY-006',
+        inputAmount: '0.00',
+        retainedValue: '$0.00',
+        defectId: 'BUG-003',
+        defectDescription: 'Zero-value payment is accepted'
+    },
+    {
+        id: 'PAY-007',
+        inputAmount: '-10.00',
+        retainedValue: '-$10.00',
+        defectId: 'BUG-004',
+        defectDescription: 'Negative payment is accepted and credits the sender balance'
+    }
 ];
 
 // Restore the shared synthetic database before every independent scenario.
@@ -29,9 +44,6 @@ test.beforeEach(async ({ request }) => {
 });
 
 test('PAY-005: Reject invalid payment amount', async ({ page }) => {
-    // Skip safely when local synthetic credentials have not been configured.
-    test.skip(!username || !password, 'Test credentials are not configured');
-
     // Authenticate before recording the sender's initial balance.
     const loginPage = new LoginPage(page);
     await loginPage.goto();
@@ -85,9 +97,6 @@ test('PAY-005: Reject invalid payment amount', async ({ page }) => {
 // Verify the application's observed rejection of non-numeric input.
 for (const testCase of invalidFormatCases) {
     test(`${testCase.id}: Reject invalid payment amount`, async ({ page }) => {
-        // Skip safely when local synthetic credentials have not been configured.
-        test.skip(!username || !password, 'Test credentials are not configured');
-
         // Authenticate and establish valid recipient and description preconditions.
         const loginPage = new LoginPage(page);
         await loginPage.goto();
@@ -119,10 +128,15 @@ for (const testCase of invalidFormatCases) {
 
 // Enforce the proposed requirement that every payment amount is positive.
 for (const testCase of nonPositiveAmountCases) {
-    test(`${testCase.id}: Reject non-positive payment amount`, async ({ page }) => {
-        // Skip safely when local synthetic credentials have not been configured.
-        test.skip(!username || !password, 'Test credentials are not configured');
+    const testDetails = {
+        tag: '@known-defect',
+        annotation: {
+            type: 'issue',
+            description: `${testCase.defectId}: ${testCase.defectDescription}`
+        }
+    };
 
+    test(`${testCase.id}: Reject non-positive payment amount`, testDetails, async ({ page }) => {
         // Authenticate and establish valid recipient and description preconditions.
         const loginPage = new LoginPage(page);
         await loginPage.goto();
@@ -144,6 +158,6 @@ for (const testCase of nonPositiveAmountCases) {
 
         // Preserve the observed formatting while asserting the required rejection.
         await expect(amountInput).toHaveValue(testCase.retainedValue);
-        //await expect(payButton).toBeDisabled();  //PAY button is not disabled for non-positive amounts, but the payment is rejected on submission
+        await expect(payButton).toBeDisabled();
     });
 }

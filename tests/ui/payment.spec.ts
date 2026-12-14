@@ -6,6 +6,9 @@ import { calculateExpectedBalance } from '../../utils/money';
 const username = process.env.TEST_USERNAME;
 const password = process.env.TEST_PASSWORD;
 
+// Skip before hooks run when local synthetic credentials are unavailable.
+test.skip(!username || !password, 'Test credentials are not configured');
+
 // Expected cents are specified independently of the application's conversion logic.
 const paymentTestCases = [
     { id: 'PAY-001', inputAmount: '10.00', expectedCents: 1000, defectId: null },
@@ -36,9 +39,6 @@ for (const testCase of paymentTestCases) {
         : {};
 
     test(`${testCase.id}: Preserve ${testCase.inputAmount} payment value`, testDetails, async ({ page }) => {
-        // Skip safely when local synthetic credentials have not been configured.
-        test.skip(!username || !password, 'Test credentials are not configured');
-
         // Include the case ID and timestamp so each transaction can be identified.
         const description =
             `QE Automated Payment ${testCase.id} ${Date.now()}`;

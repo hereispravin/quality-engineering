@@ -57,6 +57,8 @@ Avoid duplicating coverage across layers without justification.
 
 - [BUG-001: Password hash exposure](defects/BUG-001-password-hash-exposure.md)
 - [BUG-002: Monetary precision loss](defects/BUG-002-payment-precision-loss.md)
+- [BUG-003: Zero-value payment accepted](defects/BUG-003-zero-value-payment-accepted.md)
+- [BUG-004: Negative payment accepted and credits sender balance](defects/BUG-004-negative-payment-accepted.md)
 
 ## Quality gates
 
