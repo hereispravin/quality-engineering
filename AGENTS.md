@@ -121,7 +121,7 @@ desired experimental result.
 - Never silently skip or disable failing tests.
 - Do not modify the application under test without approval.
 - Do not introduce dependencies without approval.
-- Add concise comments explaining non-obvious logic.
+- Add concise comments for all parts of the code.
 - Keep documentation minimal and evidence-based.
 - Use Windows Command Prompt commands, not PowerShell.
 
