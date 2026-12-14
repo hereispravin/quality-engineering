@@ -166,3 +166,7 @@ defined for this QA portfolio and is not claimed to
 be an official upstream product requirement.
 
 No application fix has been implemented or verified.
+
+## Related requirement
+
+[REQ-PAY-002: Monetary precision](../business-requirements.md#req-pay-002-monetary-precision)

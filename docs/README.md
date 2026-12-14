@@ -63,7 +63,7 @@ automation framework.
 - [Password hash exposure](docs/defects/BUG-001-password-hash-exposure.md)
 - [Payment precision loss](docs/defects/BUG-002-payment-precision-loss.md)
 - [Introductory test effectiveness experiment](docs/day01-effectiveness-experiment.md)
-
+- [Risk-based test strategy](docs/test-strategy.md)
 
 ## Getting started
 

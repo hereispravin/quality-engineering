@@ -97,3 +97,7 @@ been investigated.
 
 The defect was observed during exploration,
 not deliberately introduced.
+
+## Related requirement
+
+[REQ-AUTH-003: Sensitive data protection](../business-requirements.md#req-auth-003-sensitive-data-protection)

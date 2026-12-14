@@ -84,3 +84,16 @@ desired experimental result.
 - Do not use proprietary former-employer code or data.
 - Preserve third-party attribution and licence requirements.
 - Never invent test results or defect evidence.
+
+## Engineering Principles
+
+- Prioritise simplicity, readability and maintainability.
+- Avoid premature abstractions and over-engineering.
+- Prefer native Playwright functionality.
+- Introduce dependencies only when justified.
+- Focus on meaningful, risk-based test coverage.
+- Define expected results independently of application logic.
+- Keep documentation concise and evidence-based.
+- Do not create files solely to demonstrate design patterns.
+- Do not inflate test counts with redundant scenarios.
+- Prioritise demonstrable value to a QA hiring manager.
