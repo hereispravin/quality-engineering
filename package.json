@@ -4,7 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:regression": "playwright test --project=chromium --grep-invert @known-defect",
+    "test:known-defects": "playwright test --project=chromium --grep @known-defect --retries=0"
   },
   "keywords": [],
   "author": "",

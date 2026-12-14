@@ -1,10 +1,20 @@
 import { test, expect } from '@playwright/test';
 import { LoginPage } from '../../pages/login.page';
+import { PaymentPage } from '../../pages/payment.page';
 import { calculateExpectedBalance } from '../../utils/money';
 
 const username = process.env.TEST_USERNAME;
 const password = process.env.TEST_PASSWORD;
 
+// Expected cents are specified independently of the application's conversion logic.
+const paymentTestCases = [
+    { id: 'PAY-001', inputAmount: '10.00', expectedCents: 1000, defectId: null },
+    { id: 'PAY-002', inputAmount: '10.50', expectedCents: 1050, defectId: 'BUG-002' },
+    { id: 'PAY-003', inputAmount: '10.99', expectedCents: 1099, defectId: 'BUG-002' },
+    { id: 'PAY-004', inputAmount: '0.01', expectedCents: 1, defectId: 'BUG-002' }
+];
+
+// Reset the shared application database before every independent scenario.
 test.beforeEach(async ({ request }) => {
     const response = await request.post(
         'http://localhost:3001/testData/seed'
@@ -13,79 +23,94 @@ test.beforeEach(async ({ request }) => {
     expect(response.status()).toBe(200);
 });
 
-test('PAY-001: Complete a payment and verify financial accuracy', async ({ page }) => {
-    // Skip safely when local synthetic credentials have not been configured.
-    test.skip(!username || !password, 'Test credentials are not configured');
+// Generate one independent regression test for each approved monetary scenario.
+for (const testCase of paymentTestCases) {
+    const testDetails = testCase.defectId
+        ? {
+            tag: '@known-defect',
+            annotation: {
+                type: 'issue',
+                description: `${testCase.defectId}: Decimal payment amount truncated by backend`
+            }
+        }
+        : {};
 
-    // Keep monetary expectations in integer cents to avoid decimal rounding errors.
-    const paymentAmount = '10.00';
-    const paymentAmountCents = 1000;
+    test(`${testCase.id}: Preserve ${testCase.inputAmount} payment value`, testDetails, async ({ page }) => {
+        // Skip safely when local synthetic credentials have not been configured.
+        test.skip(!username || !password, 'Test credentials are not configured');
 
-    // A unique description prevents this transaction being confused with an earlier run.
-    const description = `QE Automated Payment ${Date.now()}`;
+        // Include the case ID and timestamp so each transaction can be identified.
+        const description =
+            `QE Automated Payment ${testCase.id} ${Date.now()}`;
 
-    const loginPage = new LoginPage(page);
-    await loginPage.goto();
-    await loginPage.login(username!, password!);
+        // Authenticate through the verified reusable login workflow.
+        const loginPage = new LoginPage(page);
+        await loginPage.goto();
+        await loginPage.login(username!, password!);
 
-    await expect(page).not.toHaveURL(/\/signin/);
+        await expect(page).not.toHaveURL(/\/signin/);
 
-    // Read the balance shown to the user rather than relying on fixed test data.
-    const accountBalance = page.locator('[data-test="sidenav-user-balance"]');
-    await expect(accountBalance).toHaveText(/^\$\d{1,3}(?:,\d{3})*\.\d{2}$/);
+        // Read the balance shown to the user rather than relying on fixed test data.
+        const accountBalance = page.locator('[data-test="sidenav-user-balance"]');
+        await expect(accountBalance).toHaveText(
+            /^\$\d{1,3}(?:,\d{3})*\.\d{2}$/
+        );
 
-    const initialBalanceText = await accountBalance.innerText();
-    const balanceMatch = initialBalanceText.match(
-        /^\$(\d{1,3}(?:,\d{3})*)\.(\d{2})$/
-    );
+        const initialBalanceText = await accountBalance.innerText();
+        const balanceMatch = initialBalanceText.match(
+            /^\$(\d{1,3}(?:,\d{3})*)\.(\d{2})$/
+        );
 
-    expect(
-        balanceMatch,
-        `Unexpected account balance format: ${initialBalanceText}`
-    ).not.toBeNull();
+        expect(
+            balanceMatch,
+            `Unexpected account balance format: ${initialBalanceText}`
+        ).not.toBeNull();
 
-    // Convert the displayed dollars and cents without floating-point arithmetic.
-    const initialBalanceCents =
-        Number(balanceMatch![1].replace(/,/g, '')) * 100 +
-        Number(balanceMatch![2]);
+        // Convert the displayed dollars and cents without floating-point arithmetic.
+        const initialBalanceCents =
+            Number(balanceMatch![1].replace(/,/g, '')) * 100 +
+            Number(balanceMatch![2]);
 
-    expect(initialBalanceCents).toBeGreaterThanOrEqual(paymentAmountCents);
+        expect(initialBalanceCents).toBeGreaterThanOrEqual(
+            testCase.expectedCents
+        );
 
-    await page.getByRole('link', { name: 'New', exact: true }).click();
-    await page.getByRole('textbox', { name: 'Search...' }).fill(
-        'Arvilla_Hegmann'
-    );
+        // Submit the payment through the verified reusable workflow.
+        const paymentPage = new PaymentPage(page);
+        await paymentPage.openNewTransaction();
+        await paymentPage.selectRecipient('Arvilla_Hegmann');
+        await paymentPage.enterPaymentDetails(
+            testCase.inputAmount,
+            description
+        );
+        await paymentPage.submitPayment();
 
-    // Select by username because it uniquely identifies the intended recipient.
-    const recipient = page.getByRole('listitem').filter({
-        hasText: 'U: Arvilla_Hegmann'
+        // First confirm that the application reached its completed-payment state.
+        const confirmation = page.getByRole('heading').filter({
+            hasText: description
+        });
+        await expect(confirmation).toBeVisible();
+
+        // Soft checks collect independent confirmation, recipient and balance evidence.
+        await expect.soft(confirmation).toHaveText(
+            `Paid $${testCase.inputAmount} for ${description}`
+        );
+        await expect.soft(
+            page.getByRole('heading', {
+                name: 'Kristian Bradtke',
+                exact: true
+            })
+        ).toBeVisible();
+
+        // Calculate the expected balance independently using the approved cents value.
+        const expectedBalanceCents = calculateExpectedBalance(
+            initialBalanceCents,
+            testCase.expectedCents
+        );
+        const expectedBalanceText =
+            `$${Math.floor(expectedBalanceCents / 100).toLocaleString('en-US')}.` +
+            String(expectedBalanceCents % 100).padStart(2, '0');
+
+        await expect.soft(accountBalance).toHaveText(expectedBalanceText);
     });
-    await expect(recipient).toBeVisible();
-    await recipient.click();
-
-    await page.getByRole('textbox', { name: 'Amount' }).fill(paymentAmount);
-    await page.getByRole('textbox', { name: 'Add a note' }).fill(description);
-    await page.getByRole('button', { name: 'Pay', exact: true }).click();
-
-    // The confirmation provides evidence for the submitted amount and description.
-    await expect(
-        page.getByRole('heading', {
-            name: `Paid $${paymentAmount} for ${description}`,
-            exact: true
-        })
-    ).toBeVisible();
-    await expect(
-        page.getByRole('heading', { name: 'Kristian Bradtke', exact: true })
-    ).toBeVisible();
-
-    // Calculate the expected result independently, then wait for the UI to update.
-    const expectedBalanceCents = calculateExpectedBalance(
-        initialBalanceCents,
-        paymentAmountCents
-    );
-    const expectedBalanceText =
-        `$${Math.floor(expectedBalanceCents / 100).toLocaleString('en-US')}.` +
-        String(expectedBalanceCents % 100).padStart(2, '0');
-
-    await expect(accountBalance).toHaveText(expectedBalanceText);
-});
+}

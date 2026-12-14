@@ -170,3 +170,19 @@ No application fix has been implemented or verified.
 ## Related requirement
 
 [REQ-PAY-002: Monetary precision](../business-requirements.md#req-pay-002-monetary-precision)
+
+## Automated regression coverage
+
+Test file: tests/ui/payment.spec.ts
+
+Regression tests: PAY-002, PAY-003, PAY-004
+
+Confirmed known-defect tests are tagged @known-defect.
+
+Execute using:
+
+    npm run test:known-defects
+
+Business assertions remain unchanged.
+
+Application remediation is pending.
