@@ -3,8 +3,8 @@ import { test, expect } from '@playwright/test';
 
 test('HEALTH-002: Backend API is accessible', async ({ request }) => {
 
-    // Send an HTTP GET request directly to the backend.
-    const response = await request.get('http://localhost:3001/');
+    // Resolve the backend root through the API project's configured baseURL.
+    const response = await request.get('/');
 
     // Verify that the server returned HTTP 200.
     expect(response.status()).toBe(200);

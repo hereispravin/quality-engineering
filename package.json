@@ -5,8 +5,10 @@
   "main": "index.js",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test:regression": "playwright test --project=chromium --grep-invert @known-defect",
-    "test:known-defects": "playwright test --project=chromium --grep @known-defect --retries=0"
+    "test:regression": "playwright test --project=chromium --project=api --grep-invert @known-defect",
+    "test:known-defects": "playwright test --project=chromium --project=api --grep @known-defect --retries=0",
+    "test:ui": "playwright test tests/ui --project=chromium --grep-invert @known-defect",
+    "test:api": "playwright test --project=api --grep-invert @known-defect"
   },
   "keywords": [],
   "author": "",

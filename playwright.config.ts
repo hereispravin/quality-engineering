@@ -43,7 +43,20 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      // API specifications run only in the dedicated browserless project.
+      testIgnore: '**/api/**/*.spec.ts',
       use: { ...devices['Desktop Chrome'] },
+    },
+
+    {
+      name: 'api',
+      // Keep direct HTTP tests separate from browser-based specifications.
+      testMatch: '**/api/**/*.spec.ts',
+      use: {
+        baseURL: 'http://localhost:3001',
+        // API traces could retain login bodies, response hashes or cookies.
+        trace: 'off',
+      },
     },
 
     {
