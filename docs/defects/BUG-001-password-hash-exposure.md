@@ -1,17 +1,17 @@
 
-# BUG-001: Password hash exposed in login API response
+# BUG-001: Password hash exposed in authentication API responses
 
 ## Status
 
-Observed - pending further investigation.
+Confirmed through API investigation and automated regression testing.
 
 ## Classification
 
-Potential API security defect.
+API security defect.
 
 ## Proposed severity
 
-Medium, pending impact assessment.
+Medium.
 
 ## Environment
 
@@ -35,6 +35,7 @@ Medium, pending impact assessment.
 3. Select the Network tab.
 4. Sign in using valid test credentials.
 5. Inspect the POST /login response.
+6. Using the authenticated session, inspect GET /checkAuth.
 
 ## Expected result
 
@@ -48,14 +49,15 @@ included in the response.
 
 ## Actual result
 
-Authentication succeeds with HTTP 200 OK.
+Both endpoints return HTTP 200 OK.
 
-The response contains a password property
-holding a bcrypt-formatted password hash.
+Both responses contain a password property of type
+string. The property value was not printed during
+automated investigation or regression execution.
 
 ## Evidence
 
-Sanitised response excerpt:
+Sanitised response shape observed for both endpoints:
 
     {
       "user": {
@@ -69,18 +71,43 @@ Sanitised response excerpt:
 Unnecessary exposure of credential-related data
 to the client.
 
-Further investigation is required to determine
-the full scope and security impact.
+The exposure occurs during initial login and subsequent
+session validation, increasing the number of responses
+that unnecessarily return credential-related data.
+
+## Root cause
+
+The Passport local strategy returns the complete database
+user object after authentication. POST /login sends
+`req.user` directly in its response.
+
+Passport serialises the user ID and later deserialises it
+back into the complete database user object. GET /checkAuth
+also sends that unsanitised `req.user` object directly.
+
+Both endpoints therefore share the same underlying cause:
+the authentication response layer does not remove the
+password property before serialisation.
 
 ## Proposed remediation
 
-Exclude the password property when constructing
-the authentication response.
+Exclude the password property when constructing every
+authentication response, including POST /login and
+GET /checkAuth.
 
 ## Automation recommendation
 
-Implement an API regression test that verifies
-the password property is absent from the response.
+Implemented in tests/api/security.spec.ts:
+
+- SEC-001 verifies POST /login.
+- SEC-002 verifies GET /checkAuth.
+
+Both tests retain the required security assertion and are
+tagged `@known-defect` for BUG-001.
+
+Latest execution result: both endpoints returned HTTP 200,
+the configured synthetic identity matched, and each test
+failed only because the password property was present.
 
 ## References
 
@@ -91,9 +118,6 @@ Authorization.
 
 This finding was observed in a locally hosted
 demonstration application using synthetic data.
-
-The underlying source-code cause has not yet
-been investigated.
 
 The defect was observed during exploration,
 not deliberately introduced.
