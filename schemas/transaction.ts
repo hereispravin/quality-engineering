@@ -23,5 +23,10 @@ export const transactionSchema = z.object({
 
 });
 
+// Models the API envelope that contains a successfully returned transaction.
+export const transactionResponseSchema = z.object({
+    transaction: transactionSchema
+});
+
 // Derive a TypeScript type from the runtime schema.
 export type ApiTransaction = z.infer<typeof transactionSchema>;

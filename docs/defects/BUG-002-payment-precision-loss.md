@@ -3,8 +3,8 @@
 
 ## Status
 
-Observed and root cause identified through source review.
-Independent reproduction and regression testing pending.
+Reproduced through UI and API regression testing.
+Root cause identified through source review.
 
 ## Classification
 
@@ -173,11 +173,20 @@ No application fix has been implemented or verified.
 
 ## Automated regression coverage
 
-Test file: tests/ui/payment.spec.ts
+| Test file | Regression tests |
+|---|---|
+| tests/ui/payment.spec.ts | PAY-002, PAY-003, PAY-004 |
+| tests/api/payment.spec.ts | API-PAY-003, API-PAY-004 |
 
-Regression tests: PAY-002, PAY-003, PAY-004
+All listed tests are confirmed BUG-002 regressions and tagged
+`@known-defect` without weakening their business assertions.
 
-Confirmed known-defect tests are tagged @known-defect.
+Latest API regression results:
+
+| Test | Submitted | Expected | Processed and stored | Sender reduction | Recipient increase | Result |
+|---|---:|---:|---:|---:|---:|---|
+| API-PAY-003 | $10.50 | 1050 cents | 1000 cents | 1000 cents | 1000 cents | Failed for BUG-002 |
+| API-PAY-004 | $0.01 | 1 cent | 0 cents | 0 cents | 0 cents | Failed for BUG-002; zero amount also failed the positive-amount schema |
 
 Execute using:
 
