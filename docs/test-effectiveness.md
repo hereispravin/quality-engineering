@@ -61,8 +61,12 @@ amount and recipient credit.
 | PAY-001 | PASS | FAIL | PASS |
 | API-PAY-001 | PASS | PASS | PASS |
 
+These outcomes were recorded during the live
+experiment. Historical baseline and restoration
+reports were overwritten and were not retained.
+
 ### Detection Evidence
-![PAY-001 detects incorrect sender balance](evidence/MUT-001-PAY-001-failure.png)
+
 PAY-001 detected the incorrect balance:
 
 - Expected balance: $1,499.53
@@ -77,6 +81,9 @@ assertions.
 API-PAY-001 remained passing because it validates
 transaction data but does not validate the sender's
 balance.
+
+The original failure capture is not embedded because
+it includes an unnecessary local filesystem path.
 
 ### Reproduction
 
@@ -119,3 +126,133 @@ guarantee correct financial outcomes.
 - The mutation affects direct payment debits generally.
 - Application mutations are temporary and are not
   committed to the application repository.
+
+## MUT-002 — Incorrect Transaction Recipient Displayed
+
+### Business Risk
+
+A customer sees incorrect recipient information in
+transaction history even though the underlying
+transaction was processed and stored correctly.
+
+Related requirements: REQ-INT-003, REQ-INT-004.
+
+### Application Mutation
+
+File: `src/components/TransactionTitle.tsx`
+
+Original implementation:
+
+```tsx
+{transaction.receiverName}
+```
+
+Mutated implementation:
+
+```tsx
+{transaction.senderName}
+```
+
+The mutation changes only the displayed recipient
+name. Transaction identity, amount, description,
+account balances and backend data remain unchanged.
+
+### Test Results
+
+| Test ID | Baseline* | Mutated | Restored |
+|---|---|---|---|
+| HIST-001 | PASS | FAIL | PASS |
+| HIST-002 | PASS | FAIL | PASS |
+| API-PAY-002 | PASS | PASS | PASS |
+
+*Baseline executions passed as recorded during the
+experiment, but the historical reports were not
+retained.
+
+### Detection Evidence
+
+Both UI tests detected the incorrect recipient:
+
+- Expected: Kristian Bradtke
+- Actual: Ted Parisian
+- Assertion: `tests/ui/transaction-history.spec.ts:51`
+
+The assertion was scoped to the uniquely identified
+transaction row.
+
+HIST-001 detected the defect at its transaction
+record verification.
+
+HIST-002 detected the defect before page refresh.
+
+The original failure captures are not embedded
+because they include unnecessary local filesystem
+paths.
+
+API-PAY-002 passed during the mutation and verified
+the persisted recipient identity. Its mutation-phase
+report was later overwritten.
+
+After restoring the application, both UI tests
+passed twice and API-PAY-002 passed twice.
+![Transaction history tests pass after restoration](evidence/MUT-002-recovery.png)
+
+### Reproduction
+
+Execute the following commands during each
+experiment phase:
+
+```cmd
+npx playwright test tests/ui/transaction-history.spec.ts --project=chromium --grep "HIST-001|HIST-002" --workers=1 --retries=0 --repeat-each=2
+npx playwright test tests/api/payment.spec.ts --project=api --grep "API-PAY-002" --workers=1 --retries=0 --repeat-each=2
+```
+
+Perform a full application restart after introducing
+and removing the mutation.
+
+### Conclusion
+
+The existing integration tests detect incorrect
+frontend transaction information even when
+backend transaction persistence remains correct.
+
+The experiment demonstrates why API response
+validation should be complemented by UI-level
+business data assertions.
+
+### Limitations
+
+- HIST-002 failed before page refresh. Therefore,
+  this mutation does not independently validate
+  its post-refresh assertion.
+- The mutated component is shared by transaction
+  history and transaction detail views.
+- API-PAY-002 uses a separate test transaction,
+  providing complementary backend evidence.
+- Original baseline execution artifacts were not
+  retained.
+- Mutation failure details and UI recovery evidence
+  were retained. The mutation-phase API comparison
+  report was overwritten.
+
+## Effectiveness Summary
+
+| Mutation | Defect Category | Detecting Tests | Unaffected Comparison |
+|---|---|---|---|
+| MUT-001 | Backend financial integrity | SEC-003, PAY-001 | API-PAY-001 |
+| MUT-002 | Frontend data consistency | HIST-001, HIST-002 | API-PAY-002 |
+
+Both controlled application mutations were detected
+by existing automated tests without changing their
+assertions.
+
+The comparison tests demonstrate differences in
+individual test responsibilities and assertion
+coverage.
+
+Application source code was restored after each
+experiment.
+
+These results demonstrate effectiveness against
+two selected business risks, rather than
+comprehensive mutation coverage.
