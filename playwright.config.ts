@@ -1,5 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const isCI = Boolean(process.env.CI);
+
 /**
  * Read environment variables from file.
  * https://github.com/motdotla/dotenv
@@ -17,26 +19,30 @@ export default defineConfig({
   fullyParallel: false,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: !!process.env.CI,
-  /* Retry on CI only */
-  retries: process.env.CI ? 2 : 0,
+  /* Keep the initial CI signal deterministic; local execution already uses no retries. */
+  retries: 0,
   /* Opt out of parallel tests on CI. */
   //workers: process.env.CI ? 1 : undefined,
   workers: 1,
-  /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: 'html',
+  /* CI publishes only aggregate data derived from this ignored JSON report. */
+  reporter: isCI
+    ? [['json', {
+      outputFile: process.env.CI_RESULTS_FILE ?? 'test-results/ci-results.json'
+    }]]
+    : 'html',
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
     baseURL: 'http://localhost:3000',
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
-    trace: 'on-first-retry',
+    trace: isCI ? 'off' : 'on-first-retry',
 
     // Capture a screenshot when a test fails.
-    screenshot: 'only-on-failure',
+    screenshot: isCI ? 'off' : 'only-on-failure',
 
     // Retain browser recordings for failed tests.
-    video: 'retain-on-failure',
+    video: isCI ? 'off' : 'retain-on-failure',
   },
 
   /* Configure projects for major browsers */
