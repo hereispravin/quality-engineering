@@ -16,7 +16,6 @@ jobs:
     env:
       CI: 'true'
       APP_COMMIT: 0729f68ac220f7cda4ad09c5693dba11d7c532c6
-      APP_DIR: ${{ runner.temp }}/cypress-realworld-app
       CI_RESULTS_FILE: test-results/ci-results.json
 
     steps:
@@ -24,6 +23,9 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+
+      - name: Initialize application directory
+        run: echo "APP_DIR=$RUNNER_TEMP/cypress-realworld-app" >> "$GITHUB_ENV"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
