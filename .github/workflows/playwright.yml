@@ -90,19 +90,72 @@ jobs:
 
       - name: Verify application readiness
         run: |
+          deadline=$((SECONDS + 120))
           ready=false
-          for attempt in $(seq 1 60); do
-            frontend_status="$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:3000/ || true)"
-            backend_identity="$(curl --fail --silent http://127.0.0.1:3001/ || true)"
-            if [ "$frontend_status" = "200" ] && [ "$backend_identity" = "Cypress Realworld App - backend" ]; then
+          frontend_status=000
+          backend_status=000
+          backend_identity_matches=false
+          backend_body_file="$RUNNER_TEMP/backend-readiness-body.txt"
+          app_pid="$(cat "$RUNNER_TEMP/cypress-realworld-app.pid" 2>/dev/null || true)"
+
+          while [ "$SECONDS" -lt "$deadline" ]; do
+            if [ -z "$app_pid" ] || ! kill -0 "$app_pid" 2>/dev/null; then
+              break
+            fi
+
+            remaining=$((deadline - SECONDS))
+            frontend_status="$(curl --silent --output /dev/null --write-out '%{http_code}' --connect-timeout 2 --max-time "$remaining" http://localhost:3000/ || true)"
+
+            remaining=$((deadline - SECONDS))
+            if [ "$remaining" -le 0 ]; then
+              break
+            fi
+            backend_status="$(curl --silent --output "$backend_body_file" --write-out '%{http_code}' --connect-timeout 2 --max-time "$remaining" http://localhost:3001/ || true)"
+            if [ "$backend_status" = "200" ] && grep --quiet --fixed-strings --line-regexp "Cypress Realworld App - backend" "$backend_body_file"; then
+              backend_identity_matches=true
+            else
+              backend_identity_matches=false
+            fi
+
+            if [ "$frontend_status" = "200" ] && [ "$backend_status" = "200" ] && [ "$backend_identity_matches" = "true" ]; then
               ready=true
               break
             fi
-            sleep 2
+
+            remaining=$((deadline - SECONDS))
+            if [ "$remaining" -gt 2 ]; then
+              sleep 2
+            elif [ "$remaining" -gt 0 ]; then
+              sleep "$remaining"
+            fi
           done
+
+          rm -f "$backend_body_file"
+
+          if [ -n "$app_pid" ] && kill -0 "$app_pid" 2>/dev/null; then
+            process_status=alive
+          else
+            process_status=not-running
+          fi
+
+          echo "Frontend HTTP status: $frontend_status"
+          echo "Backend HTTP status: $backend_status"
+          echo "Backend identity matched: $backend_identity_matches"
+          echo "Application process status: $process_status"
 
           if [ "$ready" != "true" ]; then
             echo "Application did not become ready on ports 3000 and 3001 within 120 seconds." >&2
+            echo "Listening addresses for application ports:" >&2
+            ss -ltn | awk 'NR == 1 || $4 ~ /:3000$/ || $4 ~ /:3001$/' >&2
+
+            startup_log="$RUNNER_TEMP/cypress-realworld-app.log"
+            if [ -s "$startup_log" ]; then
+              echo "Startup log is present; reporting safe error indicators only:" >&2
+              grep --ignore-case --extended-regexp --count 'error|failed|exception|EADDRINUSE|command not found|cannot find module|exited with code|killed' "$startup_log" \
+                | awk '{ print "Startup error indicator count: " $1 }' >&2 || true
+            else
+              echo "Startup log is missing or empty." >&2
+            fi
             exit 1
           fi
 
