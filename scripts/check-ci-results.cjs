@@ -46,6 +46,25 @@ const recordedCounts = Object.fromEntries(
     countNames.map(name => [name, 0])
 );
 let recordedTests = 0;
+const testRows = [];
+
+const resultLabels = {
+    expected: 'Passed',
+    unexpected: 'Failed',
+    flaky: 'Flaky',
+    skipped: 'Skipped'
+};
+
+// Escape the only text fields permitted in the Markdown summary. No other
+// report content is copied, so steps, errors and attachments remain excluded.
+function escapeMarkdown(value) {
+    return value
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\|/g, '\\|')
+        .replace(/[\r\n\t]+/g, ' ');
+}
 
 // Projects and repeat executions are separate test records. Retry attempts stay
 // inside one record's results array and must not increase the test count.
@@ -60,21 +79,48 @@ function countTestRecords(suites) {
         }
 
         for (const spec of suite.specs) {
-            if (!isObject(spec) || !Array.isArray(spec.tests)) {
+            if (
+                !isObject(spec) ||
+                typeof spec.title !== 'string' ||
+                spec.title.length === 0 ||
+                !Array.isArray(spec.tests)
+            ) {
                 stop('the Playwright JSON report has an unexpected spec structure');
             }
 
             for (const test of spec.tests) {
                 if (
                     !isObject(test) ||
+                    typeof test.projectName !== 'string' ||
+                    test.projectName.length === 0 ||
                     !Array.isArray(test.results) ||
                     !countNames.includes(test.status)
                 ) {
                     stop('the Playwright JSON report has an unexpected test structure');
                 }
 
+                let duration = 0;
+                for (const result of test.results) {
+                    if (
+                        !isObject(result) ||
+                        typeof result.duration !== 'number' ||
+                        !Number.isFinite(result.duration) ||
+                        result.duration < 0
+                    ) {
+                        stop('the Playwright JSON report has an unexpected test result structure');
+                    }
+                    duration += result.duration;
+                }
+
                 recordedTests += 1;
                 recordedCounts[test.status] += 1;
+                // This is the complete allowlist for per-test summary output.
+                testRows.push({
+                    title: spec.title,
+                    project: test.projectName,
+                    result: resultLabels[test.status],
+                    duration
+                });
             }
         }
 
@@ -111,6 +157,16 @@ console.log(`Passed: ${passed}`);
 console.log(`Failed: ${failed}`);
 console.log(`Flaky: ${flaky}`);
 console.log(`Skipped: ${skipped}`);
+console.log('');
+console.log('### Per-test results');
+console.log('');
+console.log('| Test | Project | Result | Duration |');
+console.log('| --- | --- | --- | ---: |');
+for (const row of testRows) {
+    console.log(
+        `| ${escapeMarkdown(row.title)} | ${escapeMarkdown(row.project)} | ${row.result} | ${row.duration} ms |`
+    );
+}
 
 if (failed > 0 || report.errors.length > 0) {
     stop('unexpected test or reporter failures occurred');
