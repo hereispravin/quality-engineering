@@ -4,13 +4,22 @@ on:
   push:
     branches: [main, master]
   workflow_dispatch:
+    inputs:
+      suite:
+        description: Test suite to execute
+        required: true
+        type: choice
+        default: regular
+        options:
+          - regular
+          - known-defects
 
 permissions:
   contents: read
 
 jobs:
   regression:
-    name: Regular regression
+    name: ${{ github.event_name == 'workflow_dispatch' && inputs.suite == 'known-defects' && 'Known-defect reproduction' || 'Regular regression' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -26,6 +35,27 @@ jobs:
 
       - name: Initialize application directory
         run: echo "APP_DIR=$RUNNER_TEMP/cypress-realworld-app" >> "$GITHUB_ENV"
+
+      - name: Select test suite
+        id: suite
+        env:
+          REQUESTED_SUITE: ${{ github.event_name == 'push' && 'regular' || inputs.suite }}
+        run: |
+          case "$REQUESTED_SUITE" in
+            regular)
+              suite_label="Regular regression"
+              ;;
+            known-defects)
+              suite_label="Known-defect reproduction"
+              ;;
+            *)
+              echo "Unsupported test suite selection." >&2
+              exit 1
+              ;;
+          esac
+
+          echo "name=$REQUESTED_SUITE" >> "$GITHUB_OUTPUT"
+          echo "label=$suite_label" >> "$GITHUB_OUTPUT"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -161,19 +191,36 @@ jobs:
 
           echo "Frontend and backend readiness checks passed."
 
-      - name: Run regular regression
+      - name: Run selected test suite
         id: regression
         continue-on-error: true
         env:
+          SELECTED_SUITE: ${{ steps.suite.outputs.name }}
           TEST_USERNAME: ${{ vars.TEST_USERNAME }}
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
-        run: npm run test:regression -- --retries=0
-
-      - name: Validate regression results
-        if: always()
         run: |
+          case "$SELECTED_SUITE" in
+            regular)
+              npm run test:regression -- --retries=0
+              ;;
+            known-defects)
+              npm run test:known-defects
+              ;;
+            *)
+              echo "Unsupported test suite selection." >&2
+              exit 1
+              ;;
+          esac
+
+      - name: Validate selected suite results
+        if: always()
+        env:
+          SELECTED_SUITE_LABEL: ${{ steps.suite.outputs.label }}
+        run: |
+          printf 'Selected suite: %s\n\n' "$SELECTED_SUITE_LABEL" > ci-summary.txt
+
           set +e
-          node scripts/check-ci-results.cjs "$CI_RESULTS_FILE" > ci-summary.txt
+          node scripts/check-ci-results.cjs "$CI_RESULTS_FILE" >> ci-summary.txt
           result_check_exit=$?
           set -e
 
@@ -196,7 +243,7 @@ jobs:
       - name: Preserve Playwright process failure
         if: always() && steps.regression.outcome != 'success'
         run: |
-          echo "The Playwright regression process failed." >&2
+          echo "The selected Playwright test process failed." >&2
           exit 1
 
       - name: Stop application
