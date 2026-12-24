@@ -1,4 +1,5 @@
-
+// Defines the minimum transaction response contract used by the API tests.
+// Zod validates the response at runtime and provides the matching TypeScript type.
 import { z } from 'zod';
 
 // Defines the minimum expected structure of a transaction

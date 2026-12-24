@@ -53,7 +53,7 @@ The mutation deducts an additional 100 cents from
 the sender while preserving the original transaction
 amount and recipient credit.
 
-### Test Results
+### Recorded Test Results
 
 | Test ID | Baseline | Mutated | Restored |
 |---|---|---|---|
@@ -61,9 +61,10 @@ amount and recipient credit.
 | PAY-001 | PASS | FAIL | PASS |
 | API-PAY-001 | PASS | PASS | PASS |
 
-These outcomes were recorded during the live
-experiment. Historical baseline and restoration
-reports were overwritten and were not retained.
+The table records observations from the live experiment. The retained UI
+capture corroborates the PAY-001 mutation failure. Baseline and restoration
+reports were overwritten. The API outcomes are recorded observations without
+retained execution artifacts in this repository.
 
 ### Detection Evidence
 
@@ -157,17 +158,17 @@ The mutation changes only the displayed recipient
 name. Transaction identity, amount, description,
 account balances and backend data remain unchanged.
 
-### Test Results
+### Recorded Test Results
 
-| Test ID | Baseline* | Mutated | Restored |
+| Test ID | Baseline | Mutated | Restored |
 |---|---|---|---|
 | HIST-001 | PASS | FAIL | PASS |
 | HIST-002 | PASS | FAIL | PASS |
 | API-PAY-002 | PASS | PASS | PASS |
 
-*Baseline executions passed as recorded during the
-experiment, but the historical reports were not
-retained.
+The table records observations from the live experiment. Retained UI captures
+corroborate both mutation failures and the restored UI passes. Historical
+baseline reports and the mutation-phase API comparison report are unavailable.
 
 ### Detection Evidence
 
@@ -193,8 +194,8 @@ API-PAY-002 passed during the mutation and verified
 the persisted recipient identity. Its mutation-phase
 report was later overwritten.
 
-After restoring the application, both UI tests
-passed twice and API-PAY-002 passed twice.
+The retained recovery capture shows both UI tests passing twice. Two restored
+API-PAY-002 passes were reported during the experiment.
 ![Transaction history tests pass after restoration](evidence/MUT-002-recovery.png)
 
 ### Reproduction

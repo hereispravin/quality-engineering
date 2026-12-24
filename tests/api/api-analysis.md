@@ -51,7 +51,7 @@ The response exposes a password hash.
 
 See:
 
-[BUG-001](defects/BUG-001-password-hash-exposure.md)
+[BUG-001](../../docs/defects/BUG-001-password-hash-exposure.md)
 
 ## Payment transaction
 
@@ -85,7 +85,7 @@ processed amount was $10.00.
 
 See:
 
-[BUG-002](defects/BUG-002-payment-precision-loss.md)
+[BUG-002](../../docs/defects/BUG-002-payment-precision-loss.md)
 
 ## Planned API coverage
 

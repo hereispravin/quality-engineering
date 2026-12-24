@@ -19,22 +19,23 @@ with evidence of effective defect detection.
 
 ## Risk-based coverage
 
-| Risk | Priority | Requirement | Test approach |
-|---|---|---|---|
-| Invalid authentication | High | REQ-AUTH-002 | UI, API |
-| Password hash exposure | High | REQ-AUTH-003 | API |
-| Unauthorised access | High | REQ-AUTH-004, REQ-SEC-001/002 | API |
-| Incorrect payment amount | Critical | REQ-PAY-002 | API, Hybrid |
-| Incorrect recipient | Critical | REQ-PAY-003 | UI, API |
-| Incorrect account balances | Critical | REQ-INT-001/002 | Hybrid |
-| Invalid payment accepted | High | REQ-PAY-004/005 | API |
-| Inconsistent transaction data | High | REQ-INT-003/004 | Hybrid |
-| Duplicate payment | Critical | REQ-REL-002 | API, Hybrid |
-| Failed payment changes balance | Critical | REQ-REL-001 | API, Hybrid |
-| Unclear failure feedback | Medium | REQ-REL-003 | UI |
+| Risk | Priority | Requirement | Coverage | Automated evidence |
+|---|---|---|---|---|
+| Invalid authentication | High | REQ-AUTH-002 | Implemented | AUTH-002, AUTH-003, API-AUTH-002, API-AUTH-003 check rejection of invalid credentials. |
+| Password hash exposure | High | REQ-AUTH-003 | Implemented | SEC-001 and SEC-002 check that authentication responses omit the password property. |
+| Unauthorised access | High | REQ-AUTH-004, REQ-SEC-001/002 | Implemented | AUTH-004, AUTH-005, API-AUTH-005, API-AUTH-006 and SEC-003/004 cover session protection, ownership and private-record access. |
+| Incorrect payment amount | Critical | REQ-PAY-002 | Implemented | PAY-001–004 and API-PAY-001–004 check amounts against independently defined cents. |
+| Incorrect recipient | Critical | REQ-PAY-003 | Implemented | API-PAY-001/002 and HIST-001/002 check the intended recipient. |
+| Incorrect account balances | Critical | REQ-INT-001/002 | Implemented | API-PAY-003/004 and SEC-003 verify sender debits and recipient credits. |
+| Invalid payment accepted | High | REQ-PAY-004/005 | Partial | PAY-005–008 check UI input validation and Pay-button state. Zero and negative submission outcomes lack automated coverage. |
+| Inconsistent transaction data | High | REQ-INT-003/004 | Implemented | API-PAY-002 and HIST-001/002 check stored or displayed transaction details. |
+| Duplicate payment | Critical | REQ-REL-002 | Deferred | No automated duplicate-submission scenario. |
+| Failed payment changes balance | Critical | REQ-REL-001 | Partial | PAY-005 verifies unchanged sender balance and no transaction POST during the invalid-input interaction. Post-submission failure is uncovered. |
+| Unclear failure feedback | Medium | REQ-REL-003 | Partial | PAY-005 and PAY-008 check invalid-amount feedback. Post-submission failure feedback is uncovered. |
 
 Priorities reflect potential production business impact,
-not measured risk in this demonstration application.
+not measured risk in this demo application. Coverage describes the automated
+scenarios, including checks that fail on known defects.
 
 ## Automation approach
 

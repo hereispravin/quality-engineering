@@ -1,133 +1,28 @@
+# Test environment
 
-# Test Environment
+Follow the [two-terminal Windows Command Prompt quickstart](../README.md#windows-quickstart) for cloning, installing, starting and running the suites.
 
-## Application under test
+## Versions and services
 
-- Application: Cypress Real World App
-- Repository:
-  https://github.com/cypress-io/cypress-realworld-app
-- Baseline commit:
-  0729f68ac220f7cda4ad09c5693dba11d7c532c6
-- Environment: Locally hosted demonstration application
-- Test data: Synthetic users and financial transactions
-
-## Development environment
-
-| Component | Version |
+| Component | Required setup |
 |---|---|
-| Operating system | Windows |
-| Terminal | Command Prompt (cmd.exe) |
-| Node.js for application | 22.20.0 |
-| Node.js for automation development | 24.13.0 |
-| npm under Node.js 22 | 10.9.3 |
-| Yarn Classic | 1.22.22 |
-| Automation framework | Playwright |
-| Programming language | TypeScript |
+| Node.js | 22.20.0 for both repositories, with npm and Corepack |
+| Yarn Classic | 1.22.22 for the upstream application |
+| Upstream application | [Cypress Real World App](https://github.com/cypress-io/cypress-realworld-app) at `0729f68ac220f7cda4ad09c5693dba11d7c532c6` |
+| Frontend | `http://localhost:3000/` |
+| Backend | `http://localhost:3001/` |
 
-## Application architecture
+Keep the repositories in sibling directories. The app uses `yarn install --frozen-lockfile`, and the portfolio uses `npm ci`. Keep the app's postinstall scripts enabled so its dependency patch is applied. The Cypress binary and Git hook installation can be disabled as shown in the quickstart. Playwright needs only its pinned Chromium browser for these suites.
 
-| Component | Address |
-|---|---|
-| Frontend | http://localhost:3000 |
-| Backend API | http://localhost:3001 |
+## Seed data and credentials
 
-The frontend and backend run locally.
+`yarn start` seeds the app and runs it in development mode, which exposes the test database reset endpoint. Stateful tests reset the shared synthetic database as part of setup. Run one suite at a time against a dedicated app instance. Both npm suite commands use a single Playwright worker.
 
-The application and automation framework are maintained
-in separate Git repositories.
+Use the synthetic sender account specified in the quickstart. Set `TEST_USERNAME` and `TEST_PASSWORD` in the portfolio Command Prompt, because the Playwright configuration does not load a portfolio `.env` file. Missing credentials can skip local tests. The GitHub Actions workflow validates both values before running the suite.
 
-## Application installation
+## Windows notes
 
-Clone the application:
-
-    git clone https://github.com/cypress-io/cypress-realworld-app.git
-
-    cd cypress-realworld-app
-
-Select the tested application revision:
-
-    git checkout 0729f68ac220f7cda4ad09c5693dba11d7c532c6
-
-Verify Node.js and Yarn versions:
-
-    node --version
-    yarn --version
-
-Install dependencies:
-
-    yarn install --frozen-lockfile
-
-Start the application:
-
-    yarn dev
-
-## Environment verification
-
-Open the frontend:
-
-    http://localhost:3000
-
-Verify the backend from a separate terminal:
-
-    curl -i http://localhost:3001
-
-Expected backend result:
-
-- HTTP status: 200 OK
-- Response body: Cypress Realworld App - backend
-
-## Known environment issues
-
-### ENV-001: Windows command compatibility
-
-The upstream command:
-
-    yarn list:dev:users
-
-fails in Windows Command Prompt because it uses
-the Unix cat command.
-
-Verified workaround:
-
-    node -e "const db = require('./data/database.json'); console.table(db.users.map(u => ({id: u.id, username: u.username})))"
-
-The upstream package.json was not modified.
-
-### ENV-002: Dependency and startup warnings
-
-Warnings were observed concerning:
-
-- Vite peer dependencies
-- Yarn workspaces
-- Outdated Browserslist data
-- Vite configuration compatibility
-- Deprecated Express validation middleware
-
-These warnings did not prevent successful application
-installation or startup.
-
-Dependencies were deliberately left unchanged to
-preserve the original application baseline.
-
-## Test data management
-
-The application provides predefined synthetic users.
-
-Application data may change when tests create transactions.
-
-Reliable test data isolation and database resetting
-will be implemented in later development phases.
-
-## Security
-
-- Use synthetic test data only.
-- Never commit authentication cookies or tokens.
-- Redact password hashes from published evidence.
-- Never use real financial transactions.
-
-## Baseline limitations
-
-Application availability has been verified locally.
-
-CI environment compatibility and automated application
-startup have not yet been established.
+- The upstream `yarn list:dev:users` command uses Unix `cat`. The quickstart uses the pinned seed file directly.
+- If `corepack enable` cannot write shims beside a system-wide Node installation, enable them once from an elevated Command Prompt and return to a normal prompt for project setup.
+- A clean upstream checkout is the documented setup. The Ubuntu workflow validates the pinned installation, while a fresh Windows install has not been independently replayed.
+- Keep local reports private. They can contain authentication step arguments. CI publishes only the sanitized regression summary.

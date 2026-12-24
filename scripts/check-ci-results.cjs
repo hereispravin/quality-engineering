@@ -1,3 +1,7 @@
+// Validate the Playwright JSON report and print a sanitized CI summary.
+// Fail the CI quality gate for missing or inconsistent results, reporter
+// errors, failed or flaky tests, skipped tests, or zero tests executed.
+
 const fs = require('node:fs');
 
 // The workflow passes the ignored Playwright JSON report explicitly.

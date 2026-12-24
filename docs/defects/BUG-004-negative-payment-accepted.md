@@ -33,11 +33,10 @@ with a negative monetary value or allow it to increase the sender's balance.
 The payment is rejected because its amount is not greater than zero.
 No transaction is created and account balances remain unchanged.
 
-## Actual result
+## Observed application behavior
 
-The application accepts and completes the negative payment to the selected
-receiver. Instead of rejecting the transaction, it deposits money into the
-sender's account and increases the sender's balance.
+During manual verification, the application accepted and completed the negative
+payment to the selected receiver and increased the sender's balance.
 
 ## Potential impact
 
@@ -49,8 +48,9 @@ sender's account and increases the sender's balance.
 
 ## Release assessment
 
-BUG-004 prevents a positive release recommendation until remediation is
-implemented and verified with the unchanged regression test.
+BUG-004 prevents a positive release recommendation. Verify the Pay-button
+fix with PAY-007. Verify separately that an attempted negative payment is
+rejected, creates no transaction, and leaves account balances unchanged.
 
 ## Related requirement
 
@@ -59,15 +59,12 @@ implemented and verified with the unchanged regression test.
 
 ## Automated regression coverage
 
-- Test file: `tests/ui/payment-validation.spec.ts`
-- Test: PAY-007
+- Test: [PAY-007](../../tests/ui/payment-validation.spec.ts#L139)
 - Tag: `@known-defect`
 
-The business assertion requires the Pay button to be disabled.
-The test currently fails because Pay remains enabled.
-
-Automated verification of the resulting sender balance increase is not yet
-included in PAY-007.
+PAY-007 checks the displayed amount and requires Pay to be disabled. It fails
+when Pay remains enabled. It does not submit the payment or independently
+verify rejection, absence of transaction creation, or unchanged balances.
 
 ## Limitations
 

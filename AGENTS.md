@@ -125,6 +125,12 @@ desired experimental result.
 - Keep documentation minimal and evidence-based.
 - Use Windows Command Prompt commands, not PowerShell.
 
+## File purpose headers
+
+- Every hand-maintained repository file should explain its purpose near the top. This convention applies to existing files as well as new or modified files.
+- Use a short comment in source code, tests, scripts, and configuration files that support comments. For documentation, use a short introduction when the title alone does not explain the purpose.
+- For formats that do not support comments, such as JSON, explain the purpose in the nearest relevant README or guide when clarification is needed. Leave generated, vendored, and binary files untouched.
+
 ## Validation
 
 After modifying executable code:
