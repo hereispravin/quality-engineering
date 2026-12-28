@@ -12,11 +12,13 @@ Follow the [two-terminal Windows Command Prompt quickstart](../README.md#windows
 | Frontend | `http://localhost:3000/` |
 | Backend | `http://localhost:3001/` |
 
-Keep the repositories in sibling directories. The app uses `yarn install --frozen-lockfile`, and the portfolio uses `npm ci`. Keep the app's postinstall scripts enabled so its dependency patch is applied. The Cypress binary and Git hook installation can be disabled as shown in the quickstart. Playwright needs only its pinned Chromium browser for these suites.
+Keep the repositories in sibling directories. The app uses `yarn install --frozen-lockfile`, and the portfolio uses `npm ci`. Keep the app's postinstall scripts enabled so its dependency patch is applied. The Cypress binary and Git hook installation can be disabled as shown in the quickstart.
+
+For local Windows runs, install Playwright's Chromium as shown in the quickstart. GitHub Actions runs in Docker using the [pinned Playwright Docker image](../README.md#github-actions), which includes Chromium and its system dependencies.
 
 ## Seed data and credentials
 
-`yarn start` seeds the app and runs it in development mode, which exposes the test database reset endpoint. Stateful tests reset the shared synthetic database as part of setup. Run one suite at a time against a dedicated app instance. Both npm suite commands use a single Playwright worker.
+`yarn start` seeds the app and runs it in development mode, which exposes the test database reset endpoint. Stateful tests globally reseed the shared synthetic database during setup, so both suites retain `workers: 1` to prevent one test from resetting another test's state. Run one suite at a time against a dedicated app instance.
 
 Use the synthetic sender account specified in the quickstart. Set `TEST_USERNAME` and `TEST_PASSWORD` in the portfolio Command Prompt, because the Playwright configuration does not load a portfolio `.env` file. Missing credentials can skip local tests. The GitHub Actions workflow validates both values before running the suite.
 

@@ -24,7 +24,7 @@ The portfolio uses controlled application faults to show which automated tests c
 - **Playwright Test** runs browser and browserless API tests in the same runner. UI assertions retry while the page updates.
 - **TypeScript** catches type errors before Playwright runs. For example, the balance helper takes two numbers representing integer cents, so passing a formatted currency string such as `"$10.50"` is a type error. The test data supplies the expected amount in cents, and CI runs `npm run typecheck` before executing the suite. [Balance helper](utils/money.ts)
 - **Zod** validates the JSON the API actually returns. The transaction schema requires participant IDs, a status, and a payment amount expressed as positive integer cents. For example, `1000` cents passes the schema check, but a $10.50 payment should return `1050`. Separate assertions catch that discrepancy and verify the stored amount and both account balance changes. [Transaction schema](schemas/transaction.ts) · [Payment API tests](tests/api/payment.spec.ts)
-- **Node.js and GitHub Actions** give the app and test suite a shared, pinned runtime. CI checks regression results and publishes a sanitized summary. [CI workflow](.github/workflows/playwright.yml)
+- **Node.js, Docker, and GitHub Actions** pin the runtime and browser environment for reproducible CI runs. [CI workflow](.github/workflows/playwright.yml)
 
 ## Test effectiveness
 
@@ -94,9 +94,24 @@ Known-defect assertions can exit nonzero. Each run replaces the local Playwright
 
 [![Regular regression tests on main](https://github.com/hereispravin/quality-engineering/actions/workflows/playwright.yml/badge.svg?branch=main&event=push)](https://github.com/hereispravin/quality-engineering/actions/workflows/playwright.yml?query=branch%3Amain+event%3Apush)
 
-The [workflow](.github/workflows/playwright.yml) runs regular regression on pushes to `main` and `master`. Manual runs default to `regular` and can also select `known-defects`. Both modes use the upstream demo app, one Playwright worker and zero retries. A failing known-defect run stays failed. The [CI results checker](scripts/check-ci-results.cjs) validates the JSON report and rejects failures, skips, flakes and invalid or empty results.
+The [workflow](.github/workflows/playwright.yml) runs the pinned upstream app and Playwright in the official `mcr.microsoft.com/playwright:v1.66.0-noble` image. The image supplies Chromium and its system dependencies, eliminating the separate CI browser installation. Both suites retain zero retries and run with one worker for [database isolation](docs/test-environment.md#seed-data-and-credentials).
+
+Pushes to `main` and `master` run regular regression. Manual runs default to `regular` and can select `known-defects`. The verified Docker runs recorded **40 passed, 0 failed, 0 skipped, 0 flaky** for regular regression and **10 failed, 0 skipped, 0 flaky** for the known-defect suite. The known-defect run preserves its failed status. Existing CI quality gates still reject failures, skips, flakes, and invalid or empty reports. [CI results checker](scripts/check-ci-results.cjs)
 
 For a fork, configure repository variable `TEST_USERNAME` and secret `TEST_PASSWORD` with the same synthetic credentials. CI publishes counts and a per-test table with title, project, result and duration in the job summary and `regression-summary` artifact. Raw reports and application logs stay on the runner. CI traces, screenshots and videos are disabled.
+
+### CI runtimes with and without Docker
+
+**The median Docker CI run took 126 seconds, 34 seconds less than the 160-second non-Docker run.** That’s a 21.25% reduction in a small benchmark of one non-Docker run and three Docker runs. The Playwright image comes with Chromium ready to use, saving a separate browser setup step in CI.
+
+| Measurement | Result |
+|---|---:|
+| Non-Docker CI reference | 160 s |
+| Docker run 1 | 148 s |
+| Docker run 2 | 126 s |
+| Docker run 3 | 126 s |
+| Median Docker duration | 126 s |
+| Observed reduction against reference | 21.25% |
 
 ## Repository map
 
