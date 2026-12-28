@@ -157,11 +157,11 @@ appropriate testing evidence.
 
 | Requirement | Finding |
 |---|---|
-| REQ-AUTH-003 | BUG-001: Password hash exposure |
-| REQ-SEC-002 | BUG-005: Private transaction accessible to unrelated authenticated user |
-| REQ-PAY-002 | BUG-002: Payment precision loss |
-| REQ-PAY-004 | BUG-003: Zero-value payment accepted |
-| REQ-PAY-004, REQ-INT-001 | BUG-004: Negative payment accepted and credits sender balance |
+| [REQ-AUTH-003](#req-auth-003-sensitive-data-protection) | [BUG-001](defects/BUG-001-password-hash-exposure.md): Password hash exposure |
+| [REQ-SEC-002](#req-sec-002-private-transaction-access) | [BUG-005](defects/BUG-005-private-transaction-access-control.md): Private transaction accessible to unrelated authenticated user |
+| [REQ-PAY-002](#req-pay-002-monetary-precision) | [BUG-002](defects/BUG-002-payment-precision-loss.md): Payment precision loss |
+| [REQ-PAY-004](#req-pay-004-positive-payment-amount) | [BUG-003](defects/BUG-003-zero-value-payment-accepted.md): Zero-value payment accepted |
+| [REQ-PAY-004](#req-pay-004-positive-payment-amount), [REQ-INT-001](#req-int-001-sender-balance-accuracy) | [BUG-004](defects/BUG-004-negative-payment-accepted.md): Negative payment accepted and credits sender balance |
 
 The findings were discovered during initial
 manual application exploration.

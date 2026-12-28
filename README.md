@@ -6,7 +6,9 @@ The Cypress RWA is a [**Venmo**](https://venmo.com/) app clone that allows users
 
 **50 automated tests** · [**40/40 regular regression tests passed in the recorded CI run**](https://github.com/hereispravin/quality-engineering/actions/runs/51165936124/job/158023082188) · **10 separately executed known-defect tests** · **5 documented defects** · **2 controlled defect injection experiments**
 
-In the first controlled defect injection experiment, [MUT-001](docs/test-effectiveness.md#mut-001--incorrect-sender-balance-deduction), the test [PAY-001](tests/ui/payment.spec.ts#L14) caught a **$1.00 sender over-debit**. The expected balance was $1,499.53 and the observed balance was $1,498.53.
+## What makes this portfolio different?
+
+The portfolio uses controlled application faults to show which automated tests catch financial errors and where assertion coverage ends. In [MUT-001](docs/test-effectiveness.md#mut-001--incorrect-sender-balance-deduction), the retained failure capture shows [PAY-001](tests/ui/payment.spec.ts#L14) detecting a **$1.00 sender over-debit**. It expected a balance of $1,499.53 and observed $1,498.53. [API-PAY-001](tests/api/payment.spec.ts#L141) stayed green in the recorded run because its assertions cover transaction data without checking the sender’s balance.
 
 | Start here | What the tests demonstrate |
 |---|---|
@@ -26,14 +28,14 @@ In the first controlled defect injection experiment, [MUT-001](docs/test-effecti
 
 ## Test effectiveness
 
-Test effectiveness is the ability of a test to detect the defect it is designed to catch. It matters because a payment can appear successful while the sender is charged the wrong amount. These experiments introduce a specific fault and check whether an existing assertion fails for the intended reason.
+Test effectiveness is the ability of a test to detect the defect it is designed to catch. It matters because a payment can appear successful while the sender is charged the wrong amount. These mutation experiments introduce a specific fault and check whether an existing assertion fails for the intended reason.
 
 | Experiment | Recorded detection | Comparison |
 |---|---|---|
-| MUT-001 · Sender over-debit | SEC-003 and PAY-001 passed, failed under mutation, then passed after restoration. PAY-001 expected $1,499.53 and observed $1,498.53. | API-PAY-001 stayed passing. Its response assertions do not check the sender balance. |
-| MUT-002 · Wrong recipient displayed | HIST-001 and HIST-002 passed, failed on the recipient assertion, then passed after restoration. HIST-002 failed before refresh. | API-PAY-002 stayed passing and checked the persisted recipient on a separate API transaction. |
+| [MUT-001](docs/test-effectiveness.md#mut-001--incorrect-sender-balance-deduction) · Sender over-debit | [SEC-003](tests/api/security.spec.ts#L190) and [PAY-001](tests/ui/payment.spec.ts#L14) passed, failed under mutation, then passed after restoration. | See the [PAY-001](tests/ui/payment.spec.ts#L14) and [API-PAY-001](tests/api/payment.spec.ts#L141) comparison above. |
+| [MUT-002](docs/test-effectiveness.md#mut-002--incorrect-transaction-recipient-displayed) · Wrong recipient displayed | [HIST-001](tests/ui/transaction-history.spec.ts#L54) and [HIST-002](tests/ui/transaction-history.spec.ts#L130) passed, failed on the recipient assertion, then passed after restoration. [HIST-002](tests/ui/transaction-history.spec.ts#L130) failed before refresh. | [API-PAY-002](tests/api/payment.spec.ts#L177) stayed passing and checked the persisted recipient on a separate API transaction. |
 
-The experiments used unchanged tests and two repetitions per phase. Historical baseline reports, MUT-001 restoration reports and the MUT-002 API comparison report are unavailable. The [experiment record](docs/test-effectiveness.md) explains the retained evidence and reproduction commands, and links to the [MUT-002 UI recovery capture](docs/evidence/MUT-002-recovery.png). These results cover two selected faults. Authorization and sensitive-data coverage are limited to the scenarios specified for this demo application.
+The experiments used unchanged tests and two repetitions per phase. Historical baseline reports, [MUT-001](docs/test-effectiveness.md#mut-001--incorrect-sender-balance-deduction) restoration reports and the [MUT-002](docs/test-effectiveness.md#mut-002--incorrect-transaction-recipient-displayed) API comparison report are unavailable. The [experiment record](docs/test-effectiveness.md) explains the retained evidence and reproduction commands, and links to the [MUT-002 UI recovery capture](docs/evidence/MUT-002-recovery.png). These results cover two selected faults. Authorization and sensitive-data coverage are limited to the scenarios specified for this demo application.
 
 ## Windows quickstart
 

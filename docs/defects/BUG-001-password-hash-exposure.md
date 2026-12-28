@@ -99,11 +99,11 @@ GET /checkAuth.
 
 Implemented in tests/api/security.spec.ts:
 
-- SEC-001 verifies POST /login.
-- SEC-002 verifies GET /checkAuth.
+- [SEC-001](../../tests/api/security.spec.ts#L104) verifies POST /login.
+- [SEC-002](../../tests/api/security.spec.ts#L136) verifies GET /checkAuth.
 
 Both tests retain the required security assertion and are
-tagged `@known-defect` for BUG-001.
+tagged `@known-defect` for [BUG-001](#actual-result).
 
 Latest execution result: both endpoints returned HTTP 200,
 the configured synthetic identity matched, and each test

@@ -50,7 +50,7 @@ The application accepts and completes the zero-value payment.
 ## Automated regression coverage
 
 - Test file: `tests/ui/payment-validation.spec.ts`
-- Test: PAY-006
+- Test: [PAY-006](../../tests/ui/payment-validation.spec.ts#L22)
 - Tag: `@known-defect`
 
 The business assertion requires the Pay button to be disabled.

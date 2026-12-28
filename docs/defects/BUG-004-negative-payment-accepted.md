@@ -48,8 +48,8 @@ payment to the selected receiver and increased the sender's balance.
 
 ## Release assessment
 
-BUG-004 prevents a positive release recommendation. Verify the Pay-button
-fix with PAY-007. Verify separately that an attempted negative payment is
+[BUG-004](#observed-application-behavior) prevents a positive release recommendation. Verify the Pay-button
+fix with [PAY-007](../../tests/ui/payment-validation.spec.ts#L29). Verify separately that an attempted negative payment is
 rejected, creates no transaction, and leaves account balances unchanged.
 
 ## Related requirement
@@ -59,10 +59,10 @@ rejected, creates no transaction, and leaves account balances unchanged.
 
 ## Automated regression coverage
 
-- Test: [PAY-007](../../tests/ui/payment-validation.spec.ts#L139)
+- Test: [PAY-007](../../tests/ui/payment-validation.spec.ts#L29)
 - Tag: `@known-defect`
 
-PAY-007 checks the displayed amount and requires Pay to be disabled. It fails
+[PAY-007](../../tests/ui/payment-validation.spec.ts#L29) checks the displayed amount and requires Pay to be disabled. It fails
 when Pay remains enabled. It does not submit the payment or independently
 verify rejection, absence of transaction creation, or unchanged balances.
 

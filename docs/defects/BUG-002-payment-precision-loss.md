@@ -175,18 +175,18 @@ No application fix has been implemented or verified.
 
 | Test file | Regression tests |
 |---|---|
-| tests/ui/payment.spec.ts | PAY-002, PAY-003, PAY-004 |
-| tests/api/payment.spec.ts | API-PAY-003, API-PAY-004 |
+| tests/ui/payment.spec.ts | [PAY-002](../../tests/ui/payment.spec.ts#L15), [PAY-003](../../tests/ui/payment.spec.ts#L16), [PAY-004](../../tests/ui/payment.spec.ts#L17) |
+| tests/api/payment.spec.ts | [API-PAY-003](../../tests/api/payment.spec.ts#L118), [API-PAY-004](../../tests/api/payment.spec.ts#L124) |
 
-All listed tests are confirmed BUG-002 regressions and tagged
+All listed tests are confirmed [BUG-002](#root-cause-analysis) regressions and tagged
 `@known-defect` without weakening their business assertions.
 
 Latest API regression results:
 
 | Test | Submitted | Expected | Processed and stored | Sender reduction | Recipient increase | Result |
 |---|---:|---:|---:|---:|---:|---|
-| API-PAY-003 | $10.50 | 1050 cents | 1000 cents | 1000 cents | 1000 cents | Failed for BUG-002 |
-| API-PAY-004 | $0.01 | 1 cent | 0 cents | 0 cents | 0 cents | Failed for BUG-002; zero amount also failed the positive-amount schema |
+| [API-PAY-003](../../tests/api/payment.spec.ts#L118) | $10.50 | 1050 cents | 1000 cents | 1000 cents | 1000 cents | Failed for [BUG-002](#root-cause-analysis) |
+| [API-PAY-004](../../tests/api/payment.spec.ts#L124) | $0.01 | 1 cent | 0 cents | 0 cents | 0 cents | Failed for [BUG-002](#root-cause-analysis). Zero amount also failed the positive-amount schema. |
 
 Execute using:
 

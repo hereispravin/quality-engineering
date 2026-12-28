@@ -57,29 +57,29 @@ amount and recipient credit.
 
 | Test ID | Baseline | Mutated | Restored |
 |---|---|---|---|
-| SEC-003 | PASS | FAIL | PASS |
-| PAY-001 | PASS | FAIL | PASS |
-| API-PAY-001 | PASS | PASS | PASS |
+| [SEC-003](../tests/api/security.spec.ts#L190) | PASS | FAIL | PASS |
+| [PAY-001](../tests/ui/payment.spec.ts#L14) | PASS | FAIL | PASS |
+| [API-PAY-001](../tests/api/payment.spec.ts#L141) | PASS | PASS | PASS |
 
 The table records observations from the live experiment. The retained UI
-capture corroborates the PAY-001 mutation failure. Baseline and restoration
+capture corroborates the [PAY-001](../tests/ui/payment.spec.ts#L14) mutation failure. Baseline and restoration
 reports were overwritten. The API outcomes are recorded observations without
 retained execution artifacts in this repository.
 
 ### Detection Evidence
 
-PAY-001 detected the incorrect balance:
+[PAY-001](../tests/ui/payment.spec.ts#L14) detected the incorrect balance:
 
 - Expected balance: $1,499.53
 - Actual balance: $1,498.53
 - Discrepancy: $1.00
 - Assertion: `tests/ui/payment.spec.ts:114`
 
-SEC-003 provides API-level financial integrity
+[SEC-003](../tests/api/security.spec.ts#L190) provides API-level financial integrity
 coverage through independent account balance
 assertions.
 
-API-PAY-001 remained passing because it validates
+[API-PAY-001](../tests/api/payment.spec.ts#L141) remained passing because it validates
 transaction data but does not validate the sender's
 balance.
 
@@ -102,7 +102,7 @@ and removing the mutation.
 
 ### Observations
 
-The initial SEC-003 execution after mutation
+The initial [SEC-003](../tests/api/security.spec.ts#L190) execution after mutation
 unexpectedly passed. Following a full backend
 restart, the test failed in both repetitions.
 
@@ -136,7 +136,7 @@ A customer sees incorrect recipient information in
 transaction history even though the underlying
 transaction was processed and stored correctly.
 
-Related requirements: REQ-INT-003, REQ-INT-004.
+Related requirements: [REQ-INT-003](business-requirements.md#req-int-003-transaction-record-accuracy), [REQ-INT-004](business-requirements.md#req-int-004-ui-and-api-consistency).
 
 ### Application Mutation
 
@@ -162,9 +162,9 @@ account balances and backend data remain unchanged.
 
 | Test ID | Baseline | Mutated | Restored |
 |---|---|---|---|
-| HIST-001 | PASS | FAIL | PASS |
-| HIST-002 | PASS | FAIL | PASS |
-| API-PAY-002 | PASS | PASS | PASS |
+| [HIST-001](../tests/ui/transaction-history.spec.ts#L54) | PASS | FAIL | PASS |
+| [HIST-002](../tests/ui/transaction-history.spec.ts#L130) | PASS | FAIL | PASS |
+| [API-PAY-002](../tests/api/payment.spec.ts#L177) | PASS | PASS | PASS |
 
 The table records observations from the live experiment. Retained UI captures
 corroborate both mutation failures and the restored UI passes. Historical
@@ -181,21 +181,21 @@ Both UI tests detected the incorrect recipient:
 The assertion was scoped to the uniquely identified
 transaction row.
 
-HIST-001 detected the defect at its transaction
+[HIST-001](../tests/ui/transaction-history.spec.ts#L54) detected the defect at its transaction
 record verification.
 
-HIST-002 detected the defect before page refresh.
+[HIST-002](../tests/ui/transaction-history.spec.ts#L130) detected the defect before page refresh.
 
 The original failure captures are not embedded
 because they include unnecessary local filesystem
 paths.
 
-API-PAY-002 passed during the mutation and verified
+[API-PAY-002](../tests/api/payment.spec.ts#L177) passed during the mutation and verified
 the persisted recipient identity. Its mutation-phase
 report was later overwritten.
 
 The retained recovery capture shows both UI tests passing twice. Two restored
-API-PAY-002 passes were reported during the experiment.
+[API-PAY-002](../tests/api/payment.spec.ts#L177) passes were reported during the experiment.
 ![Transaction history tests pass after restoration](evidence/MUT-002-recovery.png)
 
 ### Reproduction
@@ -223,12 +223,12 @@ business data assertions.
 
 ### Limitations
 
-- HIST-002 failed before page refresh. Therefore,
+- [HIST-002](../tests/ui/transaction-history.spec.ts#L130) failed before page refresh. Therefore,
   this mutation does not independently validate
   its post-refresh assertion.
 - The mutated component is shared by transaction
   history and transaction detail views.
-- API-PAY-002 uses a separate test transaction,
+- [API-PAY-002](../tests/api/payment.spec.ts#L177) uses a separate test transaction,
   providing complementary backend evidence.
 - Original baseline execution artifacts were not
   retained.
@@ -240,8 +240,8 @@ business data assertions.
 
 | Mutation | Defect Category | Detecting Tests | Unaffected Comparison |
 |---|---|---|---|
-| MUT-001 | Backend financial integrity | SEC-003, PAY-001 | API-PAY-001 |
-| MUT-002 | Frontend data consistency | HIST-001, HIST-002 | API-PAY-002 |
+| [MUT-001](#mut-001--incorrect-sender-balance-deduction) | Backend financial integrity | [SEC-003](../tests/api/security.spec.ts#L190), [PAY-001](../tests/ui/payment.spec.ts#L14) | [API-PAY-001](../tests/api/payment.spec.ts#L141) |
+| [MUT-002](#mut-002--incorrect-transaction-recipient-displayed) | Frontend data consistency | [HIST-001](../tests/ui/transaction-history.spec.ts#L54), [HIST-002](../tests/ui/transaction-history.spec.ts#L130) | [API-PAY-002](../tests/api/payment.spec.ts#L177) |
 
 Both controlled application mutations were detected
 by existing automated tests without changing their

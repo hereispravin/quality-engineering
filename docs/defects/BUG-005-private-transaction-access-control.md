@@ -5,8 +5,8 @@
 | Severity | High |
 | Status | Open |
 | Component | Transaction API |
-| Requirement | REQ-SEC-002 |
-| Automated test | SEC-004 |
+| Requirement | [REQ-SEC-002](../business-requirements.md#req-sec-002-private-transaction-access) |
+| Automated test | [SEC-004](../../tests/api/security.spec.ts#L289) |
 | Endpoint | `GET /transactions/:transactionId` |
 | Defect type | Broken Object Level Authorization (BOLA) |
 
@@ -61,7 +61,7 @@ Enforce object-level authorization on the transaction detail endpoint based on t
 ## Automated Regression Test
 
 - Test file: `tests/api/security.spec.ts`
-- Test ID: `SEC-004`
+- Test ID: [`SEC-004`](../../tests/api/security.spec.ts#L289)
 - Tag: `@known-defect`
 
 The test verifies legitimate participant access as positive controls before asserting that an unrelated authenticated user is denied access.
@@ -70,4 +70,4 @@ The test verifies legitimate participant access as positive controls before asse
 
 The defect was reproduced against the locally running Cypress Real World App using synthetic test users.
 
-The expected authorization behavior is defined by the portfolio requirement REQ-SEC-002. An equivalent explicit upstream requirement has not been established.
+The expected authorization behavior is defined by the portfolio requirement [REQ-SEC-002](../business-requirements.md#req-sec-002-private-transaction-access). An equivalent explicit upstream requirement has not been established.
