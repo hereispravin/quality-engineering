@@ -21,6 +21,11 @@ jobs:
   regression:
     name: ${{ github.event_name == 'workflow_dispatch' && inputs.suite == 'known-defects' && 'Known-defect reproduction' || 'Regular regression' }}
     runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
+    defaults:
+      run:
+        shell: bash
     timeout-minutes: 30
     env:
       CI: 'true'
@@ -104,9 +109,6 @@ jobs:
           HUSKY: 0
         run: yarn install --frozen-lockfile
 
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
-
       - name: Check TypeScript
         run: npm run typecheck
 
@@ -175,8 +177,13 @@ jobs:
 
           if [ "$ready" != "true" ]; then
             echo "Application did not become ready on ports 3000 and 3001 within 120 seconds." >&2
-            echo "Listening addresses for application ports:" >&2
-            ss -ltn | awk 'NR == 1 || $4 ~ /:3000$/ || $4 ~ /:3001$/' >&2
+            if command -v ss >/dev/null 2>&1; then
+              echo "Listening addresses for application ports:" >&2
+              ss -ltn | awk 'NR == 1 || $4 ~ /:3000$/ || $4 ~ /:3001$/' >&2 \
+                || echo "Listener diagnostics failed." >&2
+            else
+              echo "Listener diagnostics unavailable (ss not installed)." >&2
+            fi
 
             startup_log="$RUNNER_TEMP/cypress-realworld-app.log"
             if [ -s "$startup_log" ]; then
